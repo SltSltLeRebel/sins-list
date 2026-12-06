@@ -16,7 +16,6 @@
 
     <!-- html2canvas library for DOM-to-image -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
   </head>
   <body>
     <div id="app" class="site-shell">
@@ -135,7 +134,7 @@
               <thead>
                 <tr>
                   <th scope="col">RANG</th>
-                  <th scope="col">COMBATTANTS</th>
+                  <th scope="col">IMAGES</th>
                 </tr>
               </thead>
               <tbody id="tier-rows"></tbody>
@@ -194,11 +193,10 @@
           </p>
         </section>
       </main>
-
     </div>
 
     <!-- Hidden canvas for image capture -->
-    <canvas id="capture-canvas" style="display:none;"></canvas>
+    <canvas id="capture-canvas" style="display: none"></canvas>
 
     <template id="brawler-card-template">
       <div class="image-card" draggable="true" tabindex="0" role="listitem">
