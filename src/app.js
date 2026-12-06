@@ -248,7 +248,10 @@ export function initApp() {
 
     try {
       const archive = await readTierListZip(file);
-      const importedTiers = archive.tierNames.map((name, index) => ({
+      const importedTierNames = archive.tierNames.length
+        ? archive.tierNames
+        : defaultTierNames;
+      const importedTiers = importedTierNames.map((name, index) => ({
         id: `archive-tier-${index}`,
         name,
       }));
@@ -346,19 +349,17 @@ export function initApp() {
           fileName += mimeExtensions[imageBlob.type] ?? ".png";
         }
 
-        const path = `zip_example/images/${String(index + 1).padStart(4, "0")}/${fileName}`;
+        const path = `images/${String(index + 1).padStart(4, "0")}/${fileName}`;
         imageEntries.push({ path, blob: imageBlob });
         imageManifest.push({
           titre: card.alt,
-          url: path.slice("zip_example/".length),
-          rang: tiers.find((tier) => tier.id === card.tier)?.name ?? null,
+          url: path,
         });
       }
 
       const archive = await createTierListZip(
         {
           title: mainTitleInput.value.trim() || defaultListTitle,
-          rangs: tiers.map((tier) => tier.name),
           url: imageManifest,
         },
         imageEntries,

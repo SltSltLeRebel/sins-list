@@ -106,7 +106,7 @@ const writeZipFile = (name, data, offset, timestamp) => {
 export async function createTierListZip(manifest, images) {
   const files = [
     {
-      name: "zip_example/tiers_json.txt",
+      name: "tiers_json.txt",
       data: encoder.encode(JSON.stringify(manifest, null, 2)),
     },
   ];
@@ -373,13 +373,15 @@ export async function readTierListZip(file) {
   if (
     !manifest ||
     typeof manifest !== "object" ||
-    !Array.isArray(manifest.rangs) ||
+    (manifest.rangs !== undefined && !Array.isArray(manifest.rangs)) ||
     !Array.isArray(manifest.url)
   ) {
-    throw new Error("Le JSON doit contenir les listes « rangs » et « url ».");
+    throw new Error(
+      "Le JSON doit contenir la liste « url » et une liste « rangs » valide si elle est présente.",
+    );
   }
 
-  const tierNames = manifest.rangs.map((name) =>
+  const tierNames = (manifest.rangs ?? []).map((name) =>
     typeof name === "string" ? name.trim() : "",
   );
   if (tierNames.some((name) => !name)) {
