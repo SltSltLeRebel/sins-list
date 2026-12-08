@@ -754,12 +754,11 @@ h1 span {
   display: flex;
   min-height: 34px;
   min-width: 0;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-content: flex-start;
   align-items: flex-start;
   gap: 5px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow-x: visible;
   padding: 2px 5px;
   text-align: left;
 }
@@ -1180,7 +1179,10 @@ h1 span {
 
   .tier-cards {
     min-height: 30px;
+    flex-wrap: nowrap;
     gap: 3px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 2px;
   }
 

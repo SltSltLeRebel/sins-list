@@ -674,6 +674,10 @@ export function initApp() {
 
       const tableCopy = table.cloneNode(true);
       tableCopy.style.width = `${desktopTableWidth}px`;
+      tableCopy.querySelectorAll(".tier-cards").forEach((cardList) => {
+        cardList.style.flexWrap = "wrap";
+        cardList.style.overflow = "visible";
+      });
       tableCopy.querySelectorAll(".tier-name-input").forEach((input) => {
         input.setAttribute("value", input.value);
         input.removeAttribute("data-tier-name");
