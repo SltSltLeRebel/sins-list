@@ -97,9 +97,12 @@ export function initApp() {
   const renderCards = () => {
     const pool = app.querySelector('[data-drop-zone="pool"]');
     const emptyPool = app.querySelector("#empty-pool");
+    const deleteImageList = app.querySelector("#delete-image-list");
+    const emptyDeleteList = app.querySelector("#empty-delete-list");
     const unrankedTotal = cards.filter((card) => card.tier === null).length;
 
     pool?.replaceChildren();
+    deleteImageList?.replaceChildren();
     app
       .querySelectorAll("[data-tier-cards]")
       .forEach((list) => list.replaceChildren());
@@ -121,6 +124,26 @@ export function initApp() {
         ? app.querySelector(`[data-tier-cards="${card.tier}"]`)
         : pool;
       destination?.append(element);
+
+      const deleteItem = document.createElement("div");
+      deleteItem.className = "delete-image-item";
+      deleteItem.setAttribute("role", "listitem");
+      const deletePreview = document.createElement("img");
+      deletePreview.src = card.imageSrc;
+      deletePreview.alt = card.alt;
+      const deleteLabel = document.createElement("span");
+      deleteLabel.textContent = card.alt;
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "archive-button delete-image-button";
+      deleteButton.type = "button";
+      deleteButton.dataset.deleteImage = card.id;
+      deleteButton.setAttribute(
+        "aria-label",
+        `Supprimer définitivement l’image ${card.alt}`,
+      );
+      deleteButton.textContent = "Supprimer";
+      deleteItem.append(deletePreview, deleteLabel, deleteButton);
+      deleteImageList?.append(deleteItem);
     });
 
     if (emptyPool) {
@@ -130,6 +153,7 @@ export function initApp() {
           ? "Ajoute une image pour commencer le classement."
           : "Tout est classé. Ajoute une image ou change ton classement.";
     }
+    if (emptyDeleteList) emptyDeleteList.hidden = cards.length !== 0;
   };
 
   const showImageMessage = (message) => {
@@ -462,6 +486,45 @@ export function initApp() {
   });
 
   app.addEventListener("click", (event) => {
+    const imageTab = event.target.closest("[data-image-tab]");
+    if (imageTab) {
+      const isDeleteTab = imageTab.dataset.imageTab === "delete";
+      app.querySelector("#pool-tab").setAttribute(
+        "aria-selected",
+        String(!isDeleteTab),
+      );
+      app.querySelector("#delete-tab").setAttribute(
+        "aria-selected",
+        String(isDeleteTab),
+      );
+      app.querySelector("#pool-tab-panel").hidden = isDeleteTab;
+      app.querySelector("#delete-tab-panel").hidden = !isDeleteTab;
+      selectedCardId = null;
+      renderCards();
+      return;
+    }
+
+    const deleteImageButton = event.target.closest("[data-delete-image]");
+    if (deleteImageButton) {
+      const cardIndex = cards.findIndex(
+        (card) => card.id === deleteImageButton.dataset.deleteImage,
+      );
+      if (cardIndex === -1) return;
+      const [card] = cards.slice(cardIndex, cardIndex + 1);
+      if (!window.confirm(`Supprimer définitivement l’image « ${card.alt} » ?`))
+        return;
+
+      if (card.imageSrc.startsWith("blob:")) {
+        URL.revokeObjectURL(card.imageSrc);
+      }
+      cards.splice(cardIndex, 1);
+      if (selectedCardId === card.id) selectedCardId = null;
+      renderCards();
+      app.querySelector("#delete-image-message").textContent =
+        `Image « ${card.alt} » supprimée définitivement.`;
+      return;
+    }
+
     const deleteButton = event.target.closest("[data-delete-tier]");
     if (deleteButton) {
       const tierId = deleteButton.dataset.deleteTier;
@@ -597,6 +660,8 @@ export function initApp() {
       const table = app.querySelector(".tier-table");
       if (!table) throw new Error("Le tableau de classement est introuvable.");
 
+      const captureViewportWidth = 1280;
+      const desktopTableWidth = 834;
       exportSurface = document.createElement("div");
       exportSurface.style.cssText = [
         "position: fixed",
@@ -608,8 +673,7 @@ export function initApp() {
       ].join(";");
 
       const tableCopy = table.cloneNode(true);
-      const tableWidth = table.getBoundingClientRect().width;
-      tableCopy.style.width = `${tableWidth}px`;
+      tableCopy.style.width = `${desktopTableWidth}px`;
       tableCopy.querySelectorAll(".tier-name-input").forEach((input) => {
         input.setAttribute("value", input.value);
         input.removeAttribute("data-tier-name");
@@ -623,12 +687,13 @@ export function initApp() {
           item.classList.remove("is-drop-target", "is-selected");
         });
       const tableFrame = document.createElement("div");
-      tableFrame.style.cssText = `width: ${tableWidth}px; overflow: hidden; border-radius: 12px`;
+      tableFrame.style.cssText = `width: ${desktopTableWidth}px; overflow: hidden; border-radius: 12px`;
       tableFrame.append(tableCopy);
       exportSurface.append(tableFrame);
       document.body.append(exportSurface);
 
       const canvas = await window.html2canvas(exportSurface, {
+        windowWidth: captureViewportWidth,
         useCORS: true,
         allowTaint: false,
         logging: false,
@@ -643,9 +708,11 @@ export function initApp() {
       });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      const date = new Date().toISOString().split("T")[0];
-      const tierNames = tiers.map((tier) => tier.name).join(", ");
-      link.download = `tier-list-${tierNames}-${date}.png`;
+      const safeTitle =
+        (mainTitleInput.value.trim() || defaultListTitle)
+          .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
+          .replace(/[. ]+$/g, "") || defaultListTitle;
+      link.download = `sins_list_${safeTitle}_image_${crypto.randomUUID()}.png`;
       link.href = url;
       document.body.append(link);
       link.click();

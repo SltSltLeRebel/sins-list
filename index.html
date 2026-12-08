@@ -144,7 +144,7 @@
 
         <section class="pool-panel" aria-label="Images à classer">
           <div class="pool-heading">
-            <h2>Images à classer</h2>
+            <h2>Gestion des images</h2>
             <div class="archive-actions">
               <button
                 class="archive-button"
@@ -182,15 +182,70 @@
             role="status"
             aria-live="polite"
           ></p>
+          <div class="image-tabs" role="tablist" aria-label="Gestion des images">
+            <button
+              class="image-tab"
+              id="pool-tab"
+              type="button"
+              role="tab"
+              aria-controls="pool-tab-panel"
+              aria-selected="true"
+              data-image-tab="pool"
+            >
+              À classer
+            </button>
+            <button
+              class="image-tab"
+              id="delete-tab"
+              type="button"
+              role="tab"
+              aria-controls="delete-tab-panel"
+              aria-selected="false"
+              data-image-tab="delete"
+            >
+              Supprimer
+            </button>
+          </div>
           <div
-            class="card-pool"
-            data-drop-zone="pool"
-            role="list"
-            aria-label="Images à classer"
-          ></div>
-          <p class="empty-pool" id="empty-pool" hidden>
-            Ajoute une image pour commencer le classement.
-          </p>
+            id="pool-tab-panel"
+            role="tabpanel"
+            aria-labelledby="pool-tab"
+          >
+            <div
+              class="card-pool"
+              data-drop-zone="pool"
+              role="list"
+              aria-label="Images à classer"
+            ></div>
+            <p class="empty-pool" id="empty-pool" hidden>
+              Ajoute une image pour commencer le classement.
+            </p>
+          </div>
+          <div
+            id="delete-tab-panel"
+            role="tabpanel"
+            aria-labelledby="delete-tab"
+            hidden
+          >
+            <p class="delete-image-warning">
+              La suppression d’une image est définitive.
+            </p>
+            <div
+              class="delete-image-list"
+              id="delete-image-list"
+              role="list"
+              aria-label="Images pouvant être supprimées"
+            ></div>
+            <p class="empty-pool" id="empty-delete-list" hidden>
+              Aucune image à supprimer.
+            </p>
+            <p
+              class="image-form-message"
+              id="delete-image-message"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
         </section>
       </main>
     </div>
